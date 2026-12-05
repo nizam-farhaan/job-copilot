@@ -1,0 +1,14 @@
+langgraph==1.2.25
+langchain-core==1.9.1
+langchain-google-genai==4.5.4
+langsmith==0.16.8
+pydantic==2.13.5
+streamlit==1.68.0
+Jinja2==3.1.6
+pypdf==6.17.0
+pypdfium2==5.14.0
+requests==2.34.2
+beautifulsoup4==4.15.0
+python-dotenv==1.2.3
+pytest==9.1.1
+reportlab==5.1.3
