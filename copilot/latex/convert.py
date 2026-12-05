@@ -77,6 +77,25 @@ def model_from_extracted(ext: ExtractedResume) -> ResumeModel:
     return ResumeModel(mode="template", header=header, entries=entries, skills=skills)
 
 
+def to_template_mode(model: ResumeModel) -> ResumeModel:
+    """Detach a natively parsed model from its source file: render with our template.
+
+    Used when the user's Jake-style .tex cannot be compiled safely as-is.
+    """
+    m = model.model_copy(deep=True)
+    for e in m.entries:
+        e.heading_raw = [escape(v) for v in _heading_args(e.kind, e.heading)]
+        e.tech_raw = [escape(t) for t in e.tech]
+        e.tech_span = None
+        for b in e.bullets:
+            b.original_raw = escape(b.original_text)
+            b.span = b.macro_span = None
+    for s in m.skills:
+        s.items_raw = [escape(i) for i in s.items]
+        s.span = None
+    return m.model_copy(update={"mode": "template", "source_tex": None, "header_raw": None})
+
+
 def _heading_args(kind: str, h: dict[str, str]) -> list[str]:
     if kind == "education":
         return [h.get("school", ""), h.get("location", ""), h.get("degree", ""), h.get("dates", "")]

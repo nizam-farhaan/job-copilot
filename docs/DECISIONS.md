@@ -26,3 +26,9 @@ Choices made where the LLD was silent or the environment differed. Newest last.
 | 2026-12-06 | Code check "new tech" is per bullet: a skill fails if it is not in *that bullet's* original text | CLAUDE.md hard rule is per bullet (LLD wording is resume-wide); the resume-wide version is `resume_skill_violations()` for the eval column |
 | 2026-12-06 | Numbers compared as tokens (digits + unit `% k m b x`, commas dropped); `50K+` equals `50K` | Keeps "4K" vs "4,000" strict but ignores a trailing plus |
 | 2026-12-06 | Dropped ambiguous aliases `node`, `py`, `tf` | Would flag ordinary words ("a single node") as new tech |
+| 2026-12-06 | Node `config` params are annotated `config: RunnableConfig = None` (not `RunnableConfig \| None`) | With `from __future__ import annotations` LangGraph only injects config when the annotation string is exactly `RunnableConfig`; otherwise `llm_factory` / `api_key` silently vanish |
+| 2026-12-06 | Prompt files have `## System` and `## User` sections with `{{var}}` placeholders, filled by plain replace | User text may contain braces; `str.format` would break or be injectable |
+| 2026-12-06 | Untrusted text is wrapped by `data_block(tag, text)`, which neutralises a closing tag inside the text | Stops a resume or JD from "closing" its data block |
+| 2026-12-06 | Checkpointer is `MemorySaver` with a msgpack allow-list of exactly our `copilot.schemas` models | LangGraph warns that unregistered types will be blocked; an explicit list is the safe option |
+| 2026-12-06 | A Jake-format .tex that fails the pre-scan is parsed by code and switched to template mode (`to_template_mode`), never compiled as-is and no LLM call | Keeps exact text, removes the unsafe file from the pipeline |
+| 2026-12-06 | `copilot/fake_llm.py` ships in the package (not only in tests) | Used by tests and by `run_headless.py --fake` for offline runs |
