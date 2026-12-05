@@ -67,12 +67,30 @@ def prescan(tex: str) -> str | None:
     return None
 
 
+_DOCKER_DIRS = [  # Docker Desktop on Windows, for shells opened before it was installed
+    Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "DockerDesktop" / "resources" / "bin",
+    Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Docker" / "Docker" / "resources" / "bin",
+]
+
+
+@lru_cache(maxsize=1)
+def docker_bin() -> str | None:
+    found = shutil.which("docker")
+    if found:
+        return found
+    for d in _DOCKER_DIRS:
+        for name in ("docker.exe", "docker"):
+            if (d / name).is_file():
+                return str(d / name)
+    return None
+
+
 @lru_cache(maxsize=1)
 def _docker_ready() -> bool:
-    if not shutil.which("docker"):
+    if not docker_bin():
         return False
     try:
-        r = subprocess.run(["docker", "image", "inspect", TEX_IMAGE], capture_output=True,
+        r = subprocess.run([docker_bin(), "image", "inspect", TEX_IMAGE], capture_output=True,
                            timeout=15)
         return r.returncode == 0
     except (OSError, subprocess.SubprocessError):
@@ -99,7 +117,7 @@ def _run(workdir: Path, timeout: int) -> subprocess.CompletedProcess:
         return subprocess.run(PDFLATEX_ARGS, cwd=workdir, env=env, capture_output=True,
                               timeout=timeout, stdin=subprocess.DEVNULL)
     if kind == "docker":
-        cmd = ["docker", "run", "--rm", "--network", "none", "--memory", "768m",
+        cmd = [docker_bin(), "run", "--rm", "--network", "none", "--memory", "768m",
                "-v", f"{workdir}:/work", "-w", "/work"]
         for k, v in SAFE_ENV.items():
             cmd += ["-e", f"{k}={v}"]

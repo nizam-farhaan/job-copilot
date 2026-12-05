@@ -13,7 +13,7 @@ from langgraph.types import interrupt
 from copilot.latex.compile import compile_tex
 from copilot.latex.render import render_resume
 from copilot.schemas import ResumeModel
-from copilot.services.scoring import match_score, resume_text
+from copilot.services.scoring import match_score, prominence_score, resume_text
 
 OUTPUT_NODES = ["cover_letter", "interview_prep", "recruiter_message"]
 DEFAULT_INSTRUCTION = "Tailor the bullets more closely to the job's must-have skills."
@@ -77,6 +77,7 @@ def run(state: dict, config: RunnableConfig = None) -> dict:  # type: ignore[ass
             out["errors"] = [f"render: {exc}"]
     final = out["resume"]
     out["score_after"] = match_score(state["jd"], resume_text(final))[0]
+    out["prominence_after"] = prominence_score(state["jd"], final)
     return out
 
 

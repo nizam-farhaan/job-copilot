@@ -121,6 +121,7 @@ def test_interrupt_then_approve_reaches_all_three_outputs(n):
     assert v["interview_prep_md"].startswith("# Interview prep")
     assert v["recruiter_message"].body
     assert "score_after" in v and 0 <= v["score_after"] <= 100
+    assert 0 <= v["prominence_before"] <= 100 and 0 <= v["prominence_after"] <= 100
     assert graph.get_state(config).next == ()
     tiers = {name: tier for name, tier, _ in llm.calls}
     assert tiers["CoverLetter"] == "strong" and tiers["InterviewPrep"] == "strong"

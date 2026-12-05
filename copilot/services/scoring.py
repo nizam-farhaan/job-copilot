@@ -76,6 +76,55 @@ def resume_text(model: ResumeModel) -> str:
     return model.visible_text().lower()
 
 
+# ------------------------------------------------------------------ prominence (option C)
+# Where a skill shows up decides how visible it is to a recruiter skimming the page.
+BULLET_POS_WEIGHTS = (1.0, 0.8, 0.6)     # 1st, 2nd, 3rd visible bullet of an entry
+BULLET_LATER = 0.4
+TECH_LIST = 0.6                           # project tech line
+SKILLS_ONLY = 0.3                         # only in the Technical Skills section
+
+
+def _jd_skills(jd: JDAnalysis) -> list[tuple[str, int]]:
+    must = list(dict.fromkeys(normalize(s) for s in jd.must_have if s.strip()))
+    nice = [s for s in dict.fromkeys(normalize(s) for s in jd.nice_to_have if s.strip())
+            if s not in must]
+    return [(s, 2) for s in must] + [(s, 1) for s in nice]
+
+
+def skill_prominence(skill: str, model: ResumeModel) -> float:
+    best = 0.0
+    for e in model.entries:
+        visible = [b for b in e.bullets if not b.hidden]
+        for i, b in enumerate(visible):
+            if contains_skill(augment_text(b.text), skill):
+                w = BULLET_POS_WEIGHTS[i] if i < len(BULLET_POS_WEIGHTS) else BULLET_LATER
+                best = max(best, w)
+        if best < TECH_LIST and e.tech and contains_skill(augment_text(", ".join(e.tech)), skill):
+            best = max(best, TECH_LIST)
+        if best >= 1.0:
+            return 1.0
+    if best < SKILLS_ONLY:
+        skills_text = "\n".join(", ".join(s.items) for s in model.skills)
+        if contains_skill(augment_text(skills_text), skill):
+            best = SKILLS_ONLY
+    return best
+
+
+def prominence_score(jd: JDAnalysis, model: ResumeModel) -> float:
+    """0-100: how prominently the resume shows the job's skills (weighted 2:1 must/nice).
+
+    Rewording a bullet to use the job's exact term for something it already shows, or
+    moving relevant bullets to the top of their entry, raises it. Adding a skill the
+    resume doesn't have is impossible (fact checks), so it can't be gamed that way.
+    """
+    skills = _jd_skills(jd)
+    if not skills:
+        return 0.0
+    total = sum(w for _, w in skills)
+    got = sum(w * skill_prominence(s, model) for s, w in skills)
+    return round(100 * got / total, 1)
+
+
 def match_score(jd: JDAnalysis, text: str) -> tuple[float, list[str], list[str]]:
     must = list(dict.fromkeys(normalize(s) for s in jd.must_have if s.strip()))
     nice = [s for s in dict.fromkeys(normalize(s) for s in jd.nice_to_have if s.strip())

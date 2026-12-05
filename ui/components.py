@@ -474,10 +474,17 @@ def results_stage() -> None:
         if ss.error:
             st.error(ss.error, title="That didn't work")
         before, after = values.get("score_before", 0.0), values.get("score_after", 0.0)
+        p_before = values.get("prominence_before", 0.0)
+        p_after = values.get("prominence_after", p_before)
         with st.container(horizontal=True):
-            st.metric("Match score before", f"{before:.1f}", border=True)
-            st.metric("Match score after", f"{after:.1f}", delta=f"{after - before:+.1f}",
-                      border=True)
+            st.metric("Skill coverage", f"{after:.1f}", delta=f"{after - before:+.1f} from {before:.1f}",
+                      border=True, delta_color="off",
+                      help="Share of the job's skills found anywhere on your resume (must-have "
+                           "counts double). Tailoring never adds skills, so this rarely moves.")
+            st.metric("Skill prominence", f"{p_after:.1f}",
+                      delta=f"{p_after - p_before:+.1f} from {p_before:.1f}", border=True,
+                      help="How visibly the job's skills appear: early bullets count most, the "
+                           "skills list least. Reordering and precise wording raise it.")
         matched, missing = values.get("matched") or [], values.get("missing") or []
         if matched or missing:
             st.markdown("**Skills the job asks for**")

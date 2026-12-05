@@ -27,6 +27,8 @@ class CopilotState(TypedDict, total=False):
     missing: list[str]
     score_before: float
     score_after: float
+    prominence_before: float               # option C (owner, 2026-12-06)
+    prominence_after: float
     # tailoring loop
     rewrite_ids: list[str]             # bullets the writer must (re)write
     retry_counts: dict[str, int]
