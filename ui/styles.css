@@ -1,0 +1,79 @@
+/* Tailor. — warm, card-based look. Base colours live in .streamlit/config.toml;
+   this file only adds the pieces the LLD asks for. Widgets are targeted through
+   their .st-key-<key> classes, never Streamlit's private class names. */
+
+.hero {
+  font-size: clamp(2.4rem, 5vw, 3.9rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  color: #121212;
+  margin: 0.2rem 0 0.6rem 0;
+}
+.hero-sub { font-size: 1.05rem; color: #3d3a35; margin: 0 0 1.1rem 0; max-width: 40rem; }
+
+.mark {
+  background: linear-gradient(transparent 52%, #ffe066 52%, #ffe066 92%, transparent 92%);
+  padding: 0 0.08em;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e1dacb;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid #cfc7b6;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  margin-right: 0.3rem;
+  background: #fffdf8;
+  color: #2a2824;
+}
+
+.dot-ok::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #1f9d55;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+}
+.dot-ok { font-size: 0.85rem; color: #2a2824; }
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 10px;
+  padding: 0.35rem 0.7rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1b1a17;
+}
+.tile-lavender { background: #e7e1fb; }
+.tile-pink     { background: #fbe1ec; }
+.tile-green    { background: #dcf2e3; }
+.tile-yellow   { background: #fff1bf; }
+
+.brand { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.04em; }
+.brand .mark { padding: 0 0.04em; }
+
+/* Download buttons: soft yellow accent (keys start with "dl_") */
+[class*="st-key-dl_"] button {
+  background: #ffe9a3;
+  border-color: #f0d478;
+  color: #1b1a17;
+}
+[class*="st-key-dl_"] button:hover { background: #ffdf7a; border-color: #e6c55c; color: #111; }
+
+/* White cards for bordered containers we key with "card_" */
+[class*="st-key-card_"] { background: #ffffff; }

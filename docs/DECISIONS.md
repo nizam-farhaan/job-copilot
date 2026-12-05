@@ -42,3 +42,9 @@ Choices made where the LLD was silent or the environment differed. Newest last.
 | 2026-12-06 | Revise with a blank instruction uses a default ("Tailor the bullets more closely to the job's must-have skills.") | UI should require one; the graph stays safe if it doesn't |
 | 2026-12-06 | Output limits enforced in code: interview prep ≤ 450 words (list caps, then trim longest lists), recruiter body ≤ 120 words (cut at a sentence end), stories only for real bullet ids | Prompts ask for it; code guarantees it |
 | 2026-12-06 | Cover letter and recruiter message see only visible, approved bullets as plain text | Hidden bullets are not claims the user chose to make |
+| 2026-12-06 | Theme colours (cream background, black primary) live in `.streamlit/config.toml`; `ui/styles.css` only adds the LLD's hero/mark/card/pill/tile classes and targets widgets via `.st-key-*` | Streamlit's recommended pattern; no private class names |
+| 2026-12-06 | Shared key = `GEMINI_FALLBACK_KEY`, else `GEMINI_API_KEY_DEV` (local only) | Lets the owner run the UI locally without pasting a key; production sets only the fallback key |
+| 2026-12-06 | `COPILOT_FAKE_LLM=1` runs the UI on the fake LLM (no key, no network) | Offline demos and AppTest UI tests |
+| 2026-12-06 | Each "Tailor my resume" click starts a fresh `thread_id`; a failed run after Review offers "Try again", which resumes from the last checkpoint | No half-finished state leaks between runs |
+| 2026-12-06 | Review widgets are keyed by review round (`txt_<id>_<round>`) | After an agent revise the boxes must show the new text, not stale widget state |
+| 2026-12-06 | User key is validated once per session (sha256 of the key kept, not a second copy) | One tiny call per new key, not per run |

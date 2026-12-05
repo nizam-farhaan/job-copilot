@@ -1,0 +1,29 @@
+[server]
+maxUploadSize = 2
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#111111"
+backgroundColor = "#f4f0e8"
+secondaryBackgroundColor = "#ebe5d8"
+textColor = "#141414"
+borderColor = "#e1dacb"
+linkColor = "#1f4fd1"
+baseRadius = "12px"
+buttonRadius = "10px"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#fbf9f4"
+secondaryBackgroundColor = "#f1ece1"
+textColor = "#141414"
+borderColor = "#e1dacb"
+primaryColor = "#111111"
+linkColor = "#1f4fd1"
