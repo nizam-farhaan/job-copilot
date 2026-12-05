@@ -32,3 +32,8 @@ Choices made where the LLD was silent or the environment differed. Newest last.
 | 2026-12-06 | Checkpointer is `MemorySaver` with a msgpack allow-list of exactly our `copilot.schemas` models | LangGraph warns that unregistered types will be blocked; an explicit list is the safe option |
 | 2026-12-06 | A Jake-format .tex that fails the pre-scan is parsed by code and switched to template mode (`to_template_mode`), never compiled as-is and no LLM call | Keeps exact text, removes the unsafe file from the pipeline |
 | 2026-12-06 | `copilot/fake_llm.py` ships in the package (not only in tests) | Used by tests and by `run_headless.py --fake` for offline runs |
+| 2026-12-06 | Writer always rewrites from `original_text`; a failed bullet is reset to its original before the retry, so "no new edit" means the original stands | "Rewrite each bullet only from its own original text" |
+| 2026-12-06 | Writer has a `full` mode (may reorder) and a `retry` mode (orders ignored) | A retry should only touch the failed bullets |
+| 2026-12-06 | Fact checker: a pair with no verdict from the model counts as a failure | Never ship an unverified claim |
+| 2026-12-06 | `config["configurable"]["compiler"]` can inject a fake compiler (tests only), like `llm_factory` | Lets graph tests reach render without pdflatex |
+| 2026-12-06 | Render node catches "pdflatex not available" and records it in `errors` / `render_notes` instead of crashing the graph | The run can still reach Review; the UI shows the note |

@@ -8,3 +8,4 @@ __pycache__/
 *.out
 evals/report.md
 .DS_Store
+out/

@@ -13,10 +13,15 @@ from copilot.schemas import ExtractedEntry, ExtractedResume, JDAnalysis
 from tests.conftest import SAMPLES
 
 
+def _fake_compiler(tex):
+    from copilot.latex.compile import CompileResult
+    return CompileResult(ok=True, pdf=b"%PDF fake", page_count=1)
+
+
 def cfg(handlers=None, api_key="test-key"):
     factory, llm = fake_factory(handlers)
     return {"configurable": {"thread_id": str(uuid.uuid4()), "llm_factory": factory,
-                             "api_key": api_key}}, llm
+                             "api_key": api_key, "compiler": _fake_compiler}}, llm
 
 
 def case_inputs(n: int) -> dict:

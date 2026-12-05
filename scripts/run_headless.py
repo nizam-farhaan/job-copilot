@@ -91,7 +91,32 @@ def main() -> None:
             print(f"  done: {node}  ({time.perf_counter() - t0:.1f}s)")
     values = graph.get_state(config).values
     print_summary(values)
+    for note in values.get("render_notes", []):
+        print(f"   render: {note}")
+    if values.get("page_count"):
+        print(f"   pages: {values['page_count']}")
+    if args.out:
+        write_outputs(values, args.out)
     print(f"\nTotal {time.perf_counter() - t0:.1f}s")
+
+
+def write_outputs(values: dict, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    files = {"resume.tex": values.get("tex"), "resume.pdf": values.get("pdf"),
+             "cover_letter.pdf": values.get("cover_pdf"),
+             "interview_prep.md": values.get("interview_prep_md")}
+    msg = values.get("recruiter_message")
+    if msg:
+        files["recruiter_message.txt"] = f"Subject: {msg.subject}\n\n{msg.body}\n"
+    for name, data in files.items():
+        if not data:
+            continue
+        path = out / name
+        if isinstance(data, bytes):
+            path.write_bytes(data)
+        else:
+            path.write_text(data, encoding="utf-8")
+        print(f"   wrote {path}")
 
 
 if __name__ == "__main__":

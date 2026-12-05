@@ -146,7 +146,7 @@ def default_edit_plan(messages: list) -> EditPlan:
     skills = [normalize(s) for s in jd.get("must_have", []) + jd.get("nice_to_have", [])]
     edits, log = [], []
     for b in bullets:
-        text = b["text"]
+        text = b.get("original_text") or b.get("text", "")
         aug = augment_text(text)
         hits = sum(1 for s in skills if contains_skill(aug, s))
         first, _, rest = text.partition(" ")
