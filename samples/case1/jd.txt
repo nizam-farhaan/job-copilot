@@ -1,0 +1,30 @@
+Software Engineer, Backend & Data Platform — Northwind Analytics (Austin, TX)
+
+About the role
+Northwind Analytics builds tools that help schools understand how students learn. We are hiring a Software Engineer to join our Data Platform team. You will design and build REST APIs, data pipelines and internal dashboards that power analytics for thousands of classrooms.
+
+What you will do
+- Design, build and maintain REST APIs in Python (FastAPI or Flask) backed by PostgreSQL
+- Build asynchronous data processing jobs using Celery and Redis
+- Containerise services with Docker and deploy them to Google Cloud Platform
+- Build data visualisations and internal dashboards with React
+- Write clean, tested code and take part in code reviews using Git
+- Work with researchers and educators to turn questions into product features
+
+Must have
+- Python
+- REST API design
+- PostgreSQL / SQL
+- Docker
+- Git
+- React or another modern JavaScript framework
+
+Nice to have
+- FastAPI
+- Celery and Redis
+- Google Cloud Platform
+- Kubernetes
+- Experience with education technology or learning analytics
+- Data visualisation (pandas, Matplotlib)
+
+We value curiosity, clear communication and a habit of shipping small, well-tested changes.

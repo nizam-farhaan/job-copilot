@@ -1,0 +1,31 @@
+PRIYA NAIR
++91 98765 43210 | priya.nair@example.com | linkedin.com/in/priyanair | github.com/priyanair
+
+EXPERIENCE
+
+Software Engineer II — Quickcart, Bengaluru (Jul 2022 – Present)
+- Built order and inventory services in Java (Spring Boot) handling 4K requests per second at peak
+- Introduced Kafka-based event pipeline for order status updates, replacing a polling job
+- Designed idempotent refund API with PostgreSQL row-level locking, cutting duplicate refunds to zero
+- Migrated 12 services from VMs to Kubernetes with Docker and Helm
+- Set up Prometheus alerts and Grafana dashboards for the checkout path; joined weekly on-call
+
+Software Engineer — Finlytics, Pune (Jun 2020 – Jun 2022)
+- Wrote Python ETL jobs that reconciled bank statements for 300 business customers
+- Built internal admin tools with Django and PostgreSQL
+- Reduced nightly batch runtime from 3 hours to 40 minutes by rewriting queries and adding indexes
+
+PROJECTS
+
+LedgerLite | Go, PostgreSQL, Docker (2023)
+- Double-entry ledger service in Go with a REST API and property-based tests
+- Ran load tests with k6 to 1,500 transactions per second on a single node
+
+EDUCATION
+
+National Institute of Technology, Calicut — B.Tech in Computer Science (2016 – 2020)
+
+SKILLS
+Languages: Java, Go, Python, SQL
+Frameworks: Spring Boot, Django
+Tools: Kafka, PostgreSQL, Redis, Docker, Kubernetes, Helm, Prometheus, Grafana, Git

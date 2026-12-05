@@ -1,0 +1,26 @@
+Data Analyst — Oasis Mart, Dubai
+
+Oasis Mart runs 120 grocery stores across the UAE. Our Commercial Analytics team helps category managers decide what to stock, where and at what price.
+
+What you'll do
+- Own weekly and monthly performance reporting for store and category teams
+- Write SQL to pull and combine sales, inventory and loyalty data
+- Build and maintain Power BI or Tableau dashboards
+- Analyse promotions and pricing changes and present clear recommendations
+- Automate recurring reports with Python
+
+Must have
+- SQL
+- Excel
+- Power BI or Tableau
+- Python (pandas)
+- Clear communication with non-technical stakeholders
+
+Nice to have
+- Retail or FMCG experience
+- A/B testing or promotion analysis
+- Statistics
+- Snowflake or BigQuery
+- Arabic language skills
+
+Graduates with 1–3 years of experience are welcome to apply.

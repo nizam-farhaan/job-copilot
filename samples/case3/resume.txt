@@ -1,0 +1,25 @@
+ARJUN MEHTA
+arjun.mehta@example.com | +971 50 123 4567 | linkedin.com/in/arjunmehta
+
+EDUCATION
+University of Mumbai — B.Com, Accounting and Finance, 2019 – 2022
+
+EXPERIENCE
+Operations Analyst — Gulf Retail Group, Dubai (Aug 2022 – Present)
+- Built weekly sales reports in Excel and Power BI for 40 stores
+- Wrote SQL queries in MySQL to pull inventory and sales data
+- Automated a stock reconciliation spreadsheet with Python (pandas), saving 6 hours a week
+- Presented monthly performance reviews to regional managers
+
+Finance Intern — Shah & Co, Mumbai (Jan 2022 – Jun 2022)
+- Prepared variance analysis for client budgets in Excel
+- Cleaned and organised ledger data for audits
+
+PROJECTS
+Store Footfall Dashboard | Python, pandas, Power BI (2023)
+- Combined footfall counter data with sales to show conversion by hour
+- Shared the dashboard with 5 store managers who used it for staff scheduling
+
+SKILLS
+Tools: Excel, Power BI, SQL, MySQL, Python, pandas
+Other: Variance analysis, Reporting, Stakeholder communication

@@ -1,0 +1,27 @@
+Backend Engineer (Payments) — Lumen Pay, Bengaluru
+
+Lumen Pay processes millions of UPI and card transactions every day for small merchants across India. Our Payments Core team owns the services that authorise, settle and reconcile every rupee.
+
+Responsibilities
+- Build and operate high-throughput services in Go and Java
+- Design idempotent APIs and event-driven workflows with Kafka
+- Model financial data in PostgreSQL and keep it consistent under failure
+- Own services in production on Kubernetes: alerts, dashboards, on-call
+- Improve latency and reliability; write design docs and review peers' code
+
+Requirements
+- 3+ years building backend services in production
+- Go or Java
+- PostgreSQL
+- Kafka or another message queue
+- Kubernetes and Docker
+- Strong grasp of distributed systems basics: retries, idempotency, consistency
+
+Good to have
+- Payments, UPI or fintech experience
+- gRPC
+- Prometheus and Grafana
+- Redis
+- AWS
+
+You will join a small team where engineers own problems end to end.
