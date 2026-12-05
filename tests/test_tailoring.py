@@ -99,6 +99,28 @@ def test_rule4_and_rule5(resume):
     assert m.bullet("exp2_b2").text == "Diagnosed computer problems for students"
 
 
+def test_order_by_relevance_when_no_entry_order(resume):
+    ids = [b.id for b in resume.all_bullets()]
+    rel = {"proj1_b4": 0.9, "proj1_b1": 0.7, "exp1_b3": 0.9}
+    plan = EditPlan(bullet_edits=[BulletEdit(id=i, relevance=rel.get(i, 0.5)) for i in ids],
+                    entry_order=[OrderItem(key="exp1", order=["exp1_b1", "exp1_b2", "exp1_b3"])])
+    m, notes = apply_plan(resume, plan, ids, order_by_relevance=True)
+    assert [b.id for b in m.entry("proj1").bullets] == ["proj1_b4", "proj1_b1", "proj1_b2",
+                                                       "proj1_b3"]
+    assert [b.id for b in m.entry("exp1").bullets] == ["exp1_b1", "exp1_b2", "exp1_b3"]  # explicit order wins
+    assert [b.id for b in m.entry("exp2").bullets] == ["exp2_b1", "exp2_b2", "exp2_b3"]  # ties keep order
+    m2, _ = apply_plan(resume, plan, ids, order_by_relevance=False)
+    assert [b.id for b in m2.entry("proj1").bullets][0] == "proj1_b1"
+
+
+def test_order_by_relevance_skips_entries_with_user_edits(resume):
+    resume.bullet("proj1_b2").edited_by_user = True
+    ids = [b.id for b in resume.all_bullets() if b.id != "proj1_b2"]
+    plan = EditPlan(bullet_edits=[BulletEdit(id="proj1_b4", relevance=0.95)])
+    m, _ = apply_plan(resume, plan, ids, order_by_relevance=True)
+    assert [b.id for b in m.entry("proj1").bullets][0] == "proj1_b1"
+
+
 def test_punctuation_only_edits_do_not_count_as_changes(resume):
     b1, b2 = resume.bullet("exp2_b1"), resume.bullet("proj1_b2")   # proj1_b2 has a curly apostrophe
     plan = EditPlan(bullet_edits=[

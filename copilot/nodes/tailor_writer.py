@@ -86,7 +86,8 @@ def _orders(items: list[OrderItem]) -> dict[str, list[str]]:
     return out
 
 
-def apply_plan(resume: ResumeModel, plan: EditPlan, rewrite_ids: list[str]) -> tuple[ResumeModel, list[str]]:
+def apply_plan(resume: ResumeModel, plan: EditPlan, rewrite_ids: list[str],
+               order_by_relevance: bool = False) -> tuple[ResumeModel, list[str]]:
     m = resume.model_copy(deep=True)
     allowed = set(rewrite_ids)
     notes: list[str] = []
@@ -126,15 +127,30 @@ def apply_plan(resume: ResumeModel, plan: EditPlan, rewrite_ids: list[str]) -> t
                 notes.append(f"{b.id}: hidden as less relevant")
 
     # rule 2: orders must be exact permutations
+    ordered: set[str] = set()
     for eid, order in _orders(plan.entry_order).items():
         try:
             e = m.entry(eid)
         except KeyError:
             continue
         current = [b.id for b in e.bullets]
-        if _perm(order, current) and order != current:
-            by_id = {b.id: b for b in e.bullets}
-            e.bullets = [by_id[i] for i in order]
+        if _perm(order, current):
+            ordered.add(eid)
+            if order != current:
+                by_id = {b.id: b for b in e.bullets}
+                e.bullets = [by_id[i] for i in order]
+    if order_by_relevance:
+        # The writer scored every bullet; when it sent no valid order for an entry,
+        # put the most relevant bullets first (stable, within the entry only).
+        for e in m.entries:
+            if e.id in ordered or len(e.bullets) < 2:
+                continue
+            if any(b.edited_by_user or b.id not in allowed for b in e.bullets):
+                continue                     # never rearrange around the user's own bullets
+            new = sorted(e.bullets, key=lambda b: -round(b.relevance, 1))
+            if [b.id for b in new] != [b.id for b in e.bullets]:
+                e.bullets = new
+                notes.append(f"{e.id}: most relevant bullets moved to the top")
     for cat, order in _orders(plan.skills_order).items():
         line = next((s for s in m.skills if s.category == cat), None)
         if line and _perm(order, line.items) and order != line.items:
@@ -173,6 +189,6 @@ def run(state: dict, config: RunnableConfig = None) -> dict:  # type: ignore[ass
     if retrying:
         plan = plan.model_copy(update={"entry_order": [], "skills_order": [],
                                        "project_tech_order": []})
-    new_resume, notes = apply_plan(resume, plan, rewrite_ids)
+    new_resume, notes = apply_plan(resume, plan, rewrite_ids, order_by_relevance=not retrying)
     log = list(state.get("change_log") or []) + list(plan.change_log) + notes
     return {"resume": new_resume, "change_log": log}

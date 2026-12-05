@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from copilot import tracing  # noqa: E402
 from copilot.config import settings  # noqa: E402
 from copilot.graph import build_graph  # noqa: E402
 from langgraph.types import Command  # noqa: E402
@@ -93,8 +94,14 @@ def main() -> None:
     t0 = time.perf_counter()
     revised = False
     payload = load_case(args.case_dir)
+    kind = Path(payload["resume_filename"]).suffix.lstrip(".")
     while True:
-        paused = stream(graph, payload, config, t0)
+        tracker = tracing.RunTracking(config["configurable"]["thread_id"], "dev", kind)
+        paused = stream(graph, payload, tracker.config(config["configurable"]), t0)
+        if not paused:
+            tracing.attach_numbers(tracker.run_id, graph.get_state(config).values)
+            tok = tracker.tokens()
+            print(f"  tokens (last leg): {tok['total_tokens']}")
         if not paused or args.stop_at_review:
             break
         if args.revise and not revised:
@@ -123,6 +130,7 @@ def main() -> None:
     if args.out:
         write_outputs(values, args.out)
     print(f"\nTotal {time.perf_counter() - t0:.1f}s")
+    tracing.flush()
 
 
 def stream(graph, payload, config, t0) -> bool:

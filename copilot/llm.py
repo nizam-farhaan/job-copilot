@@ -6,6 +6,7 @@ inject a fake through config["configurable"]["llm_factory"], so no network.
 from __future__ import annotations
 
 import re
+import warnings
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Literal, TypeVar
@@ -13,6 +14,9 @@ from typing import Any, Callable, Literal, TypeVar
 from pydantic import BaseModel
 
 from copilot.config import settings
+
+# Newer Gemini models ignore temperature; the request still works, so don't warn per call.
+warnings.filterwarnings("ignore", message=r".*uses fixed sampling defaults.*")
 
 Tier = Literal["fast", "strong"]
 T = TypeVar("T", bound=BaseModel)

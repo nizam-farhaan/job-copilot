@@ -9,8 +9,16 @@
 | 5. Tailoring loop | Code done; real PDF pending pdflatex + key | 195 passed, 3 skipped | `tailor_writer` (prompt, payloads, 5 validation rules, retry mode), `fact_checker` (code checks then fast model, per-bullet retry ≤ 2 then revert), `render` node, graph through render. Graph test proves only failed ids are retried and a bullet reverts after 2 retries. `run_headless.py --out` writes outputs |
 | 6. Review and outputs | Code done; real-model run pending key | 210 passed, 3 skipped | `human_review` (interrupt, edits/hide/unhide, approve re-renders when the user changed anything, revise loops to writer with retry counts reset), parallel `cover_letter` / `interview_prep` / `recruiter_message`, prompts, word limits. `tests/test_graph.py` covers join, retry/revert, approve → 3 outputs, revise keeps user edits, cover-letter revision outside the graph. `run_headless.py --revise "..."` works with `--fake` |
 | 7. Streamlit UI | Done with fake LLM; real walkthrough pending key + pdflatex | 224 passed, 3 skipped | `app.py` router, `ui/components.py` (upload with pre-flight + paste fallback, live agent panel, review editor with tags/hide/re-render/revise/approve, results with score, gaps, 4 cards, downloads, cover-letter revision), `ui/styles.css`, `.streamlit/config.toml` theme, `services/keys.py` (session + daily fallback caps, key check, friendly 429 messages). AppTest covers the full flow for all 3 samples, revise keeps edits, hide, start over. Agent API check: page renders, no console warnings. `COPILOT_FAKE_LLM=1 streamlit run app.py` runs offline |
+| Real-model pass | Done | 238 passed, 0 skipped | Docker `job-copilot-tex` image built; all compile/fit tests run for real (Jake sample → 1 A4 page). All 3 cases run end to end with real Gemini in 9–17 s, 1-page PDFs + cover letter PDF. Fixes from real runs: model ids, JD skill cleanup, punctuation-only rewrites ignored, meaning-change rules, relevance ordering. Owner chose option C: added skill prominence score |
+| 8. Tracing and evals | Done | 238 passed | `copilot/tracing.py` (masked LangSmith client: every string → `[masked]`, numbers kept; run numbers attached as feedback; local token counts), wired into UI, headless and evals. `scripts/run_evals.py` → `evals/report.md` + `results.json`. Verified: 146 traced runs, 0 contain resume/JD text, all LLM runs keep token counts |
+
+## Eval results (2026-12-06, gemini-3.5-flash-lite for both tiers)
+
+3/3 compile to exactly 1 A4 page · fact pass 100% (4/4 changed bullets) · 0 new-skill violations · coverage lift +0.0 (by design) · prominence lift +0.5 avg (+3.8 / −2.4 / 0.0) · ≤ 10.4 s per case · 9–12k tokens per case. An earlier run had 75% (one bullet reverted after 2 retries: the safety net working).
 
 ## Open issues
 
-- `pdflatex` not installed on the dev machine (Windows). Owner is installing Docker Desktop; compile checks will run inside the TeX Live image (see DECISIONS.md).
-- `.env` not created yet; Gemini key needed from Phase 4.
+- **Flash-Lite is a timid writer**: in 2 of 3 cases it changed no bullets, so prominence barely moves. A stronger strong-tier model would tailor more; `gemini-3.8-flash` works but took ~58 s per call (re-test later).
+- Relevance ordering uses the writer's own relevance scores, which can disagree with the skill-match metric (case 2: −2.4).
+- Free tier is 15 requests/min per model: evals pause 45 s between cases; two quick UI runs in a row can hit 429 (UI shows "Your Gemini key hit its limit").
+- Mild stretches seen in generated letters ("over 3 years of experience" derived from dates).

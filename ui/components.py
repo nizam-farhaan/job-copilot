@@ -14,6 +14,7 @@ from pathlib import Path
 import streamlit as st
 from langgraph.types import Command
 
+from copilot import tracing
 from copilot.config import settings
 from copilot.graph import build_graph
 from copilot.latex.render import render_resume
@@ -75,8 +76,7 @@ def graph_config() -> dict:
     cfg = {"thread_id": ss.thread_id, "api_key": ss.get("api_key", "")}
     if ss.get("llm_factory") is not None:
         cfg["llm_factory"] = ss.llm_factory
-    return {"configurable": cfg, "run_name": "copilot_run",
-            "tags": ["v1", ss.get("key_source") or "unknown"]}
+    return {"configurable": cfg}
 
 
 def resolve_key() -> tuple[str | None, str | None, str | None]:
@@ -269,6 +269,7 @@ def start_run() -> None:
             ss.error = reason
             return
     ss.api_key, ss.key_source = key, source
+    ss.resume_name = up.name
     ss.thread_id = str(uuid.uuid4())              # fresh run, fresh checkpoint thread
     ss.payload = {
         "resume_bytes": up.getvalue(), "resume_filename": up.name,
@@ -304,8 +305,11 @@ def _stream(holders) -> str:
     labels = dict(NODES)
     payload = ss.payload
     ss.payload = None
+    kind = Path(ss.get("resume_name") or "x.txt").suffix.lstrip(".")
+    tracker = tracing.RunTracking(ss.thread_id, ss.get("key_source") or "unknown", kind)
+    config = tracker.config(graph_config()["configurable"])
     try:
-        for chunk in ss.graph.stream(payload, graph_config(), stream_mode="updates"):
+        for chunk in ss.graph.stream(payload, config, stream_mode="updates"):
             if "__interrupt__" in chunk:
                 ss.review_round += 1
                 ss.reviewed_once = True
@@ -315,6 +319,8 @@ def _stream(holders) -> str:
                 ss.progress[node] = ss.progress.get(node, 0) + 1
                 if node in holders:
                     _progress_row(holders[node], node, labels[node])
+        tracing.attach_numbers(tracker.run_id, current_values())
+        ss.trace_url = tracker.trace_url()
         return "results"
     except Exception as exc:  # noqa: BLE001 - user sees a short message, not a trace
         ss.error = friendly_error(exc, ss.get("key_source") or "fallback")
