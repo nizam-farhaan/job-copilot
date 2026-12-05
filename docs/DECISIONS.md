@@ -21,3 +21,8 @@ Choices made where the LLD was silent or the environment differed. Newest last.
 | 2026-12-05 | Cover letter (native mode) reuses the user's own preamble (up to `\begin{document}`) plus `header_raw` | "Same document class, margins, fonts" as the resume; still pre-scanned before compile |
 | 2026-12-05 | Template mode: education `ExtractedEntry.title` = degree, `organization` = school | ExtractedEntry has one generic shape for all kinds |
 | 2026-12-05 | `\section` / `\resumeItem` tokens not followed by `{` are ignored by the parser | e.g. `\titleformat{\section}` mentions the macro without using it |
+| 2026-12-06 | SSRF guard also blocks every address where `ip.is_global` is false (e.g. CGNAT `100.64.0.0/10`) and unwraps IPv4-mapped IPv6 | Stricter than the LLD list; covers the same intent |
+| 2026-12-06 | Known limit: DNS is re-resolved by `requests` after the check (rebinding window) | Accepted for v1; Cloud Run egress has no internal services besides metadata, which needs a header we never send |
+| 2026-12-06 | Code check "new tech" is per bullet: a skill fails if it is not in *that bullet's* original text | CLAUDE.md hard rule is per bullet (LLD wording is resume-wide); the resume-wide version is `resume_skill_violations()` for the eval column |
+| 2026-12-06 | Numbers compared as tokens (digits + unit `% k m b x`, commas dropped); `50K+` equals `50K` | Keeps "4K" vs "4,000" strict but ignores a trailing plus |
+| 2026-12-06 | Dropped ambiguous aliases `node`, `py`, `tf` | Would flag ordinary words ("a single node") as new tech |
