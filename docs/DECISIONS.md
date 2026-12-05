@@ -59,3 +59,7 @@ Choices made where the LLD was silent or the environment differed. Newest last.
 | 2026-12-06 | `run_evals.py` pauses 45 s between cases | Gemini free tier allows 15 requests/min per model |
 | 2026-12-06 | When the writer sends no valid bullet order for an entry, bullets are stably sorted by the writer's relevance (full passes only, never in an entry with user-edited bullets) | Flash-Lite rarely returns orders; reordering within a role is allowed by the LLD |
 | 2026-12-06 | Warnings silenced: "fixed sampling defaults" (temperature ignored by new Gemini models), deprecated `get_run_url`; feedback now passes `project_id` | Noise only; behaviour unchanged |
+| 2026-12-06 | Dockerfile sets `openin_any=p openout_any=p shell_escape=f` **after** the TeX Live apt step (LLD had it before) | With paranoid mode on, `fmtutil` can't write formats to `/var/lib/texmf` and the install fails; runtime protection is identical |
+| 2026-12-06 | `CMD ["sh","-c","exec streamlit ..."]` plus `--server.fileWatcherType=none` | JSON form + exec so Streamlit gets Cloud Run's SIGTERM; no file watching in production |
+| 2026-12-06 | `.dockerignore` excludes `.env*` (except the example), `.git`, `.venv`, `.claude`, `out`, `evals`, `docs`, `docker` | No secrets or local state in the image; verified `.env` absent inside |
+| 2026-12-06 | Image is ~1.7 GB, not ~500 MB as the HLD estimated | `texlive-latex-extra` pulls many packages; trimming is possible later by installing only the packages Jake's template needs |
