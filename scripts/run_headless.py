@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 from copilot.config import settings  # noqa: E402
 from copilot.graph import build_graph  # noqa: E402
+from langgraph.types import Command  # noqa: E402
 
 RESUME_NAMES = ("resume.tex", "resume.pdf", "resume.txt")
 
@@ -81,15 +82,39 @@ def main() -> None:
     ap.add_argument("case_dir", type=Path)
     ap.add_argument("--fake", action="store_true", help="use the offline fake LLM")
     ap.add_argument("--out", type=Path, help="write outputs (tex/pdf/md) here")
+    ap.add_argument("--revise", metavar="INSTRUCTION",
+                    help="at the review pause, ask for one revision first, then approve")
+    ap.add_argument("--stop-at-review", action="store_true",
+                    help="stop at the review pause instead of auto-approving")
     args = ap.parse_args()
 
     graph = build_graph()
     config = make_config(args.fake)
     t0 = time.perf_counter()
-    for chunk in graph.stream(load_case(args.case_dir), config, stream_mode="updates"):
-        for node in chunk:
-            print(f"  done: {node}  ({time.perf_counter() - t0:.1f}s)")
+    revised = False
+    payload = load_case(args.case_dir)
+    while True:
+        paused = stream(graph, payload, config, t0)
+        if not paused or args.stop_at_review:
+            break
+        if args.revise and not revised:
+            print(f"  review: revise -> {args.revise!r}")
+            payload = Command(resume={"action": "revise", "edits": {}, "hide": [], "unhide": [],
+                                      "instruction": args.revise})
+            revised = True
+        else:
+            print("  review: approve")
+            payload = Command(resume={"action": "approve", "edits": {}, "hide": [], "unhide": [],
+                                      "instruction": None})
     values = graph.get_state(config).values
+    if values.get("interview_prep_md"):
+        print("\n" + values["interview_prep_md"])
+    if values.get("recruiter_message"):
+        m = values["recruiter_message"]
+        print(f"== Recruiter message\nSubject: {m.subject}\n{m.body}\n")
+    if values.get("cover_letter"):
+        cl = values["cover_letter"]
+        print("== Cover letter\n" + cl.greeting + "\n\n" + "\n\n".join(cl.paragraphs) + "\n")
     print_summary(values)
     for note in values.get("render_notes", []):
         print(f"   render: {note}")
@@ -98,6 +123,17 @@ def main() -> None:
     if args.out:
         write_outputs(values, args.out)
     print(f"\nTotal {time.perf_counter() - t0:.1f}s")
+
+
+def stream(graph, payload, config, t0) -> bool:
+    """Run until the graph ends or pauses. Returns True when paused at review."""
+    for chunk in graph.stream(payload, config, stream_mode="updates"):
+        if "__interrupt__" in chunk:
+            print(f"  paused: review  ({time.perf_counter() - t0:.1f}s)")
+            return True
+        for node in chunk:
+            print(f"  done: {node}  ({time.perf_counter() - t0:.1f}s)")
+    return False
 
 
 def write_outputs(values: dict, out: Path) -> None:

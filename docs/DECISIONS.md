@@ -37,3 +37,8 @@ Choices made where the LLD was silent or the environment differed. Newest last.
 | 2026-12-06 | Fact checker: a pair with no verdict from the model counts as a failure | Never ship an unverified claim |
 | 2026-12-06 | `config["configurable"]["compiler"]` can inject a fake compiler (tests only), like `llm_factory` | Lets graph tests reach render without pdflatex |
 | 2026-12-06 | Render node catches "pdflatex not available" and records it in `errors` / `render_notes` instead of crashing the graph | The run can still reach Review; the UI shows the note |
+| 2026-12-06 | On approve, `human_review` re-renders the resume (plain function, no agent) if the user edited, hid or unhid anything | The downloaded PDF must show the user's own edits |
+| 2026-12-06 | `after_review` routes on `revision_instruction` (set on revise, cleared on approve) | No new state key needed |
+| 2026-12-06 | Revise with a blank instruction uses a default ("Tailor the bullets more closely to the job's must-have skills.") | UI should require one; the graph stays safe if it doesn't |
+| 2026-12-06 | Output limits enforced in code: interview prep ≤ 450 words (list caps, then trim longest lists), recruiter body ≤ 120 words (cut at a sentence end), stories only for real bullet ids | Prompts ask for it; code guarantees it |
+| 2026-12-06 | Cover letter and recruiter message see only visible, approved bullets as plain text | Hidden bullets are not claims the user chose to make |

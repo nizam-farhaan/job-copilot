@@ -8,10 +8,14 @@ from langgraph.graph import END, START, StateGraph
 from copilot import schemas
 from copilot.nodes import (
     analyze_jd,
+    cover_letter,
     fact_checker,
     fetch_jd,
     gap_finder,
+    human_review,
+    interview_prep,
     parse_resume,
+    recruiter_message,
     render,
     tailor_writer,
 )
@@ -37,6 +41,10 @@ def build_graph(checkpointer=None):
     g.add_node("tailor_writer", tailor_writer.run)
     g.add_node("fact_checker", fact_checker.run)
     g.add_node("render", render.run)
+    g.add_node("human_review", human_review.run)
+    g.add_node("cover_letter", cover_letter.run)
+    g.add_node("interview_prep", interview_prep.run)
+    g.add_node("recruiter_message", recruiter_message.run)
 
     g.add_edge(START, "fetch_jd")
     g.add_edge(START, "parse_resume")
@@ -46,5 +54,9 @@ def build_graph(checkpointer=None):
     g.add_edge("tailor_writer", "fact_checker")
     g.add_conditional_edges("fact_checker", fact_checker.after_check,
                             ["tailor_writer", "render"])
-    g.add_edge("render", END)
+    g.add_edge("render", "human_review")
+    g.add_conditional_edges("human_review", human_review.after_review,
+                            ["tailor_writer", *human_review.OUTPUT_NODES])
+    for n in human_review.OUTPUT_NODES:                         # parallel fan-out
+        g.add_edge(n, END)
     return g.compile(checkpointer=checkpointer if checkpointer is not None else make_checkpointer())
