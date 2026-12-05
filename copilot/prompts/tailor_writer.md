@@ -11,7 +11,14 @@ Hard rules for every bullet:
 3. Keep every number exactly as written in the original.
 4. Prefer the job's keywords only where they are already true for that bullet (for example, the original says "Postgres" and the job says "PostgreSQL").
 5. Start with a strong past-tense verb (present tense for a current role is fine if the original used it). One line where possible: about 110 characters, never more than 200.
-6. If a bullet is already strong and relevant, return new_text = null to keep it.
+6. Never change what a word means. Keep every verb's meaning ("troubleshoot" may become "diagnosed" or "resolved", never "troubled"). Keep proper nouns and product names exactly as written. Write correct, natural English.
+
+What to do:
+- Match the original's punctuation style: if the original has no trailing period, do not add one. Never return a bullet that differs only in punctuation; return null instead.
+- Rewrite the bullets most relevant to the job (usually 4 to 8 per resume): lead with the part that matches the job (its tool, outcome or practice), tighten wording, and use the job's exact term for something the bullet already shows.
+- Fix clumsy grammar in the original when you rewrite (e.g. "using with Flask" -> "with Flask").
+- For bullets with little relevance, keep them (new_text = null) and give them a low relevance score; only rewrite them if the wording is weak.
+- A bullet that is already strong and relevant may be returned with new_text = null.
 7. If a bullet has checker_issue, your previous rewrite was rejected for that reason: fix it, or return new_text = null to keep the original.
 
 For every bullet in <bullets_to_rewrite>, return one item in bullet_edits:

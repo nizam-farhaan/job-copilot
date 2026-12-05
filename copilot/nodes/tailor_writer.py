@@ -28,6 +28,23 @@ def strip_latex(text: str) -> str:
     return t
 
 
+def _canon(text: str) -> str:
+    t = re.sub(r"\s+", " ", (text or "").replace("’", "'")).strip()
+    return t.rstrip(".;").strip()
+
+
+def same_text(a: str, b: str) -> bool:
+    """Equal apart from whitespace, a trailing period and curly vs straight apostrophes."""
+    return _canon(a) == _canon(b)
+
+
+def match_style(new: str, original: str) -> str:
+    """Keep the original's trailing-period style (Jake's bullets usually have none)."""
+    if new.endswith(".") and not original.rstrip().endswith(".") and not new.endswith(".."):
+        return new[:-1].rstrip()
+    return new
+
+
 # ------------------------------------------------------------------ prompt payloads
 def resume_structure(resume: ResumeModel) -> str:
     data = {
@@ -92,7 +109,9 @@ def apply_plan(resume: ResumeModel, plan: EditPlan, rewrite_ids: list[str]) -> t
             continue                                   # rule 1
         b.relevance = max(0.0, min(1.0, edit.relevance))
         if edit.new_text is not None:
-            new = strip_latex(edit.new_text)           # rule 4
+            new = match_style(strip_latex(edit.new_text), b.original_text)   # rule 4
+            if same_text(new, b.original_text):
+                new = b.original_text                  # punctuation-only edit: keep original
             if new and new != b.text:                  # rule 5
                 b.text = new
                 b.changed = new != b.original_text

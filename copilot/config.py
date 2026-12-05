@@ -31,8 +31,8 @@ def _int(v: str | None, default: int) -> int:
 
 @dataclass(frozen=True)
 class Settings:
-    fast_model: str = "gemini-2.5-flash"
-    strong_model: str = "gemini-2.5-pro"
+    fast_model: str = "gemini-3.5-flash-lite"
+    strong_model: str = "gemini-3.5-flash-lite"
     fallback_key: str = ""
     dev_key: str = ""
     fallback_runs_per_session: int = 3

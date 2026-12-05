@@ -99,6 +99,20 @@ def test_rule4_and_rule5(resume):
     assert m.bullet("exp2_b2").text == "Diagnosed computer problems for students"
 
 
+def test_punctuation_only_edits_do_not_count_as_changes(resume):
+    b1, b2 = resume.bullet("exp2_b1"), resume.bullet("proj1_b2")   # proj1_b2 has a curly apostrophe
+    plan = EditPlan(bullet_edits=[
+        BulletEdit(id="exp2_b1", new_text=b1.original_text + ".", relevance=0.3),
+        BulletEdit(id="proj1_b2", new_text=b2.original_text.replace("’", "'") + ".",
+                   relevance=0.3),
+        BulletEdit(id="exp1_b1", new_text="Built a REST API with FastAPI and PostgreSQL.",
+                   relevance=0.9)])
+    m, _ = apply_plan(resume, plan, ["exp2_b1", "proj1_b2", "exp1_b1"])
+    assert not m.bullet("exp2_b1").changed and m.bullet("exp2_b1").text == b1.original_text
+    assert not m.bullet("proj1_b2").changed
+    assert m.bullet("exp1_b1").text == "Built a REST API with FastAPI and PostgreSQL"   # style kept
+
+
 def test_writer_sends_only_rewrite_ids_and_plain_text(resume):
     seen = {}
 

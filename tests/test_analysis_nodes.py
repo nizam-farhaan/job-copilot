@@ -88,6 +88,23 @@ def test_analyze_jd_normalises_and_uses_fast_tier():
     assert llm.calls[0][0] == "JDAnalysis" and llm.calls[0][1] == "fast"
 
 
+def test_analyze_jd_splits_and_and_moves_phrases_to_keywords():
+    def handler(messages):
+        return JDAnalysis(role="x", must_have=["Celery and Redis", "Power BI or Tableau",
+                                               "Kubernetes & Docker"],
+                          nice_to_have=["Experience with education technology or learning analytics",
+                                        "Redis", "Prometheus and Grafana", "Retail experience",
+                                        "Arabic language skills"],
+                          keywords=["shipping"])
+    config, _ = cfg({"JDAnalysis": handler})
+    jd = analyze_jd.run({"jd_text": "jd"}, config)["jd"]
+    assert jd.must_have == ["celery", "redis", "power bi or tableau", "kubernetes", "docker"]
+    assert jd.nice_to_have == ["prometheus", "grafana"]
+    assert "experience with education technology or learning analytics" in jd.keywords
+    assert "retail experience" in jd.keywords and "arabic language skills" in jd.keywords
+    assert "shipping" in jd.keywords
+
+
 # ------------------------------------------------------------------ parse_resume
 def test_native_tex_needs_no_llm():
     config, llm = cfg()

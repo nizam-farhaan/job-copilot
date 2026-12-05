@@ -48,3 +48,6 @@ Choices made where the LLD was silent or the environment differed. Newest last.
 | 2026-12-06 | Each "Tailor my resume" click starts a fresh `thread_id`; a failed run after Review offers "Try again", which resumes from the last checkpoint | No half-finished state leaks between runs |
 | 2026-12-06 | Review widgets are keyed by review round (`txt_<id>_<round>`) | After an agent revise the boxes must show the new text, not stale widget state |
 | 2026-12-06 | User key is validated once per session (sha256 of the key kept, not a second copy) | One tiny call per new key, not per run |
+| 2026-12-06 | **Owner decision:** both tiers use `gemini-3.5-flash-lite` | `gemini-2.5-*` are closed to new keys; `gemini-3.5-flash` timed out and `gemini-3.8-flash` took ~58 s per call |
+| 2026-12-06 | `analyze_jd` code cleanup: split "A and B" skills, move phrases > 4 words or containing experience/skills/knowledge/years to keywords | Flash-Lite ignored the prompt on these; the score must only count matchable skills |
+| 2026-12-06 | Writer edits that differ only by whitespace, a trailing period or apostrophe style are discarded; a trailing period is dropped when the original had none | Flash-Lite added a period to every bullet, flagging all 20 as "changed" |

@@ -11,7 +11,8 @@ Fail a pair (passed = false) if the new text:
 - increases scope or impact (e.g. "a script" becomes "a platform", "helped" becomes "led", one team becomes company-wide);
 - adds seniority, ownership or leadership that the original does not state;
 - adds a result or outcome the original does not state;
-- changes what was done, for whom, or with what.
+- changes what was done, for whom, or with what;
+- changes the meaning of any word, even by a typo or wrong word form (e.g. "troubleshoot" becoming "troubled", "led" becoming "lead"), or garbles a proper noun.
 
 Pass (passed = true) if it only rewords, reorders words, uses a synonym or a more standard name for the same thing (e.g. "Postgres" to "PostgreSQL"), shortens, or removes detail.
 
