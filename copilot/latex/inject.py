@@ -83,6 +83,17 @@ def inject(model: ResumeModel) -> InjectResult:
         if s.span and _list_changed(s.items_raw, s.span, src):
             reps.append((s.span[0], s.span[1], ", ".join(s.items_raw), None))
 
+    # Skills the user ticked on Review: a new line after the last existing skills line.
+    added = [s for s in model.skills if s.added_by_user and s.span is None and s.items_raw]
+    spans = [s.span for s in model.skills if s.span]
+    if added and spans:
+        last_end = max(spans)[1]
+        close = src.find("}", last_end)                 # end of that line's "{: ...}" group
+        if close != -1:
+            text = "".join(f" \\\\\n     \\textbf{{{escape(s.category)}}}{{: {', '.join(s.items_raw)}}}"
+                           for s in added)
+            reps.append((close + 1, close + 1, text, None))
+
     reps.sort(key=lambda r: r[0])
     out: list[str] = []
     line_map: dict[str, tuple[int, int]] = {}

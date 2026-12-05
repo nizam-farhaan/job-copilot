@@ -21,6 +21,7 @@ from copilot.schemas import (
     FactVerdict,
     InterviewPrep,
     JDAnalysis,
+    LearningItem,
     RecruiterMessage,
     Story,
 )
@@ -179,9 +180,15 @@ def default_interview_prep(messages: list) -> InterviewPrep:
     bullets = tag_json(messages, "resume_bullets", []) or []
     stories = [Story(bullet_id=b["id"], prompt="Tell me about this work.",
                      star_outline="Situation, task, action, result.") for b in bullets[:2]]
+    gaps = [g["skill"] if isinstance(g, dict) else g for g in (tag_json(messages, "gaps", []) or [])]
+    plan = [LearningItem(skill=g, why_it_matters=f"The job lists {g}.",
+                         study=[f"{g} fundamentals", f"{g} in practice"],
+                         practice_task=f"Build a small demo that uses {g}.",
+                         how_to_talk_about_it=f"I'm currently learning {g}.") for g in gaps]
     return InterviewPrep(must_know_topics=["system design basics"], keywords=["ownership"],
-                         stories=stories, gaps_to_brush_up=tag_json(messages, "gaps", []) or [],
-                         questions_to_ask=["What does success look like in 90 days?"])
+                         stories=stories, gaps_to_brush_up=[],
+                         questions_to_ask=["What does success look like in 90 days?"],
+                         learning_plan=plan)
 
 
 def default_recruiter_message(messages: list) -> RecruiterMessage:

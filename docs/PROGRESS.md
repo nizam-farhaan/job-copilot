@@ -12,6 +12,17 @@
 | Real-model pass | Done | 238 passed, 0 skipped | Docker `job-copilot-tex` image built; all compile/fit tests run for real (Jake sample → 1 A4 page). All 3 cases run end to end with real Gemini in 9–17 s, 1-page PDFs + cover letter PDF. Fixes from real runs: model ids, JD skill cleanup, punctuation-only rewrites ignored, meaning-change rules, relevance ordering. Owner chose option C: added skill prominence score |
 | 8. Tracing and evals | Done | 238 passed | `copilot/tracing.py` (masked LangSmith client: every string → `[masked]`, numbers kept; run numbers attached as feedback; local token counts), wired into UI, headless and evals. `scripts/run_evals.py` → `evals/report.md` + `results.json`. Verified: 146 traced runs, 0 contain resume/JD text, all LLM runs keep token counts |
 
+| 9. Docker and deploy | Local part done; deploy pending | 238 passed | Dockerfile (ENV after TeX install), `.dockerignore`, compile tests pass inside the image as non-root, container smoke test OK, README. **Waiting on owner:** gcloud CLI install + `gcloud auth login`, billing on project `job-copilot-516819`, min-instances choice (recommended 0), then a yes on the exact commands |
+| Gap skills + learning plan (owner request) | Code + tests done; not yet tried in the browser or with real Gemini | 249 passed | Review page: tick missing skills you have → `Additional` skills line (user only, never the AI). Interview prep: learning plan for remaining gaps (study, practice task, honest line to say). Results: "Added by you" / "To learn" chips |
+
+## Next session (start here)
+
+1. Add an AppTest for the gap-skill pills on the Review page; run the full suite.
+2. Real-Gemini check: `python scripts/run_headless.py samples/case2` — read the learning plan quality.
+3. Owner tries `streamlit run app.py` with their own resume (Docker Desktop running).
+4. Re-run `python scripts/run_evals.py` (with `LANGSMITH_TRACING=true`) and update the eval table.
+5. Phase 9 deploy once gcloud is installed and logged in.
+
 ## Eval results (2026-12-06, gemini-3.5-flash-lite for both tiers)
 
 3/3 compile to exactly 1 A4 page · fact pass 100% (4/4 changed bullets) · 0 new-skill violations · coverage lift +0.0 (by design) · prominence lift +0.5 avg (+3.8 / −2.4 / 0.0) · ≤ 10.4 s per case · 9–12k tokens per case. An earlier run had 75% (one bullet reverted after 2 retries: the safety net working).

@@ -53,3 +53,4 @@ class ReviewDecision(TypedDict, total=False):
     hide: list[str]
     unhide: list[str]
     instruction: str | None            # required when action == "revise"
+    add_skills: list[str]              # missing JD skills the user ticked "I have this"

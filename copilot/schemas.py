@@ -40,6 +40,7 @@ class SkillLine(BaseModel):
     items: list[str]             # plain, reorder only
     items_raw: list[str] = Field(default_factory=list)
     span: tuple[int, int] | None = None
+    added_by_user: bool = False  # line created from skills the user ticked on Review (owner, 2026-12-06)
 
 
 class ResumeModel(BaseModel):
@@ -141,12 +142,21 @@ class Story(BaseModel):
     star_outline: str
 
 
+class LearningItem(BaseModel):          # owner, 2026-12-06: plan for skills the resume lacks
+    skill: str
+    why_it_matters: str                 # what the job uses it for
+    study: list[str] = Field(default_factory=list)   # 2-3 concrete topics to learn
+    practice_task: str                  # a small hands-on task to prove it
+    how_to_talk_about_it: str           # an honest line for the interview
+
+
 class InterviewPrep(BaseModel):
     must_know_topics: list[str] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list)
     stories: list[Story] = Field(default_factory=list)
     gaps_to_brush_up: list[str] = Field(default_factory=list)
     questions_to_ask: list[str] = Field(default_factory=list)
+    learning_plan: list[LearningItem] = Field(default_factory=list)
 
 
 class CoverLetter(BaseModel):

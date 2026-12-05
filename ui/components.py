@@ -23,6 +23,7 @@ from copilot.nodes.human_review import apply_decision
 from copilot.schemas import ResumeModel
 from copilot.services.fetch import safe_fetch
 from copilot.services.keys import friendly_error, reserve_fallback_run, shared_key, validate_key
+from copilot.services.scoring import display_skill, gap_options, normalize
 from ui.preview import pdf_to_png
 
 FAKE = os.environ.get("COPILOT_FAKE_LLM") == "1"     # offline demo / UI tests
@@ -362,6 +363,7 @@ def review_stage() -> None:
                 st.markdown(f"**{_heading(e)}**")
                 for b in e.bullets:
                     _bullet_editor(b, rnd)
+        _gap_skills_picker(values, rnd)
         log = values.get("change_log") or []
         if log:
             with st.expander("What the writer changed", icon=":material/history:"):
@@ -392,6 +394,23 @@ def review_stage() -> None:
             st.caption(f":material/info: {note}")
         st.divider()
         progress_panel()
+
+
+def _gap_skills_picker(values: dict, rnd: int) -> None:
+    """Missing job skills the user can add themselves ("I have this"). The AI never adds them."""
+    options = gap_options(values.get("missing") or [])
+    already = {normalize(i) for s in values["resume"].skills if s.added_by_user for i in s.items}
+    options = [o for o in options if o not in already]
+    if not options:
+        return
+    must = {normalize(x) for m in values["jd"].must_have for x in [m, *m.split(" or ")]}
+    with st.container(border=True, key=f"card_gaps_{rnd}"):
+        st.markdown("**Skills the job asks for that aren't on your resume**")
+        st.caption("Tick only the ones you genuinely have: they'll be added to your skills section "
+                   "as an *Additional* line, and interviewers can ask about anything on the page. "
+                   "Everything you leave unticked goes into a learning plan in your interview prep.")
+        st.pills("Skills I have", options, selection_mode="multi", key=f"addskills_{rnd}",
+                 format_func=lambda o: display_skill(o) + (" · must-have" if o in must else ""))
 
 
 def _heading(e) -> str:
@@ -439,13 +458,14 @@ def _decision(action: str) -> dict:
             unhide.append(b.id)
     instruction = (ss.get(f"instr_{rnd}") or "").strip() or None
     return {"action": action, "edits": edits, "hide": hide, "unhide": unhide,
-            "instruction": instruction}
+            "instruction": instruction, "add_skills": list(ss.get(f"addskills_{rnd}") or [])}
 
 
 def _rerender() -> None:
     ss = st.session_state
-    resume = current_values()["resume"]
-    model, _ = apply_decision(resume, _decision("approve"))
+    values = current_values()
+    model, _ = apply_decision(values["resume"], _decision("approve"),
+                              allowed_skills=gap_options(values.get("missing") or []))
     try:
         res = render_resume(model)
         ss.preview_pdf, ss.preview_pages, ss.preview_notes = res.pdf, res.page_count, res.notes
@@ -492,13 +512,23 @@ def results_stage() -> None:
                       help="How visibly the job's skills appear: early bullets count most, the "
                            "skills list least. Reordering and precise wording raise it.")
         matched, missing = values.get("matched") or [], values.get("missing") or []
+        resume_ = values.get("resume")
+        added = {normalize(i) for s in (resume_.skills if resume_ else []) if s.added_by_user
+                 for i in s.items}
         if matched or missing:
             st.markdown("**Skills the job asks for**")
             with st.container(horizontal=True, gap="small"):
                 for s in matched:
-                    st.badge(f"Have: {s}", icon=":material/check:", color="green")
+                    if any(normalize(a) == s or a in s.split(" or ") for a in added):
+                        st.badge(f"Added by you: {display_skill(s)}", icon=":material/person_add:",
+                                 color="violet")
+                    else:
+                        st.badge(f"Have: {display_skill(s)}", icon=":material/check:", color="green")
                 for s in missing:
-                    st.badge(f"Gap: {s}", icon=":material/remove:", color="gray")
+                    st.badge(f"To learn: {display_skill(s)}", icon=":material/school:", color="gray")
+            if missing:
+                st.caption("Skills marked *To learn* have a study plan at the end of your "
+                           "interview prep.")
         c1, c2 = st.columns(2, gap="medium")
         with c1:
             _resume_card(values)

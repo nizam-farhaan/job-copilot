@@ -76,6 +76,41 @@ def resume_text(model: ResumeModel) -> str:
     return model.visible_text().lower()
 
 
+# ------------------------------------------------------------------ display names for gap skills
+_PRETTY = {
+    "postgresql": "PostgreSQL", "mysql": "MySQL", "javascript": "JavaScript",
+    "typescript": "TypeScript", "node.js": "Node.js", "fastapi": "FastAPI", "graphql": "GraphQL",
+    "github": "GitHub", "gitlab": "GitLab", "bigquery": "BigQuery", "mongodb": "MongoDB",
+    "pytorch": "PyTorch", "tensorflow": "TensorFlow", "scikit-learn": "scikit-learn",
+    "pandas": "pandas", "numpy": "NumPy", "matplotlib": "Matplotlib", "power bi": "Power BI",
+    "grpc": "gRPC", "kubernetes": "Kubernetes", "amazon web services": "AWS",
+    "google cloud": "Google Cloud", "ci/cd": "CI/CD", "rest api design": "REST API design",
+    "a/b testing": "A/B testing", "c++": "C++", "c#": "C#", ".net": ".NET",
+}
+_UPPER = {"sql", "aws", "gcp", "api", "apis", "css", "html", "etl", "ml", "ai", "nlp", "llm",
+          "rest", "upi", "fmcg", "sas", "spss", "dbt", "jvm", "ios", "sre", "erp", "crm"}
+
+
+def display_skill(skill: str) -> str:
+    s = normalize(skill)
+    if s in _PRETTY:
+        return _PRETTY[s]
+    words = []
+    for w in s.split():
+        words.append(w.upper() if w in _UPPER else (_PRETTY.get(w) or (w[:1].upper() + w[1:])))
+    return " ".join(words)
+
+
+def gap_options(missing: list[str]) -> list[str]:
+    """Missing JD skills as tickable options: 'A or B' / 'A / B' become separate options."""
+    out: list[str] = []
+    for m in missing:
+        for alt in _alternatives(m)[1:] or [normalize(m)]:
+            if alt and alt not in out:
+                out.append(alt)
+    return out
+
+
 # ------------------------------------------------------------------ prominence (option C)
 # Where a skill shows up decides how visible it is to a recruiter skimming the page.
 BULLET_POS_WEIGHTS = (1.0, 0.8, 0.6)     # 1st, 2nd, 3rd visible bullet of an entry
