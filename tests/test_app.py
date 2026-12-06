@@ -109,6 +109,31 @@ def test_hide_toggle_is_sent_on_approve():
     assert values["resume"].bullet("exp3_b6").hidden
 
 
+def test_gap_skill_pills_add_ticked_skills_and_plan_covers_the_rest():
+    at = to_review(start(1))
+    rnd = at.session_state["review_round"]
+    pills = at.pills(key=f"addskills_{rnd}")
+    assert len(pills.options) >= 1 and not at.exception
+    from copilot.services.scoring import gap_options
+    graph_values = at.session_state["graph"].get_state(
+        {"configurable": {"thread_id": at.session_state["thread_id"]}}).values
+    pick = gap_options(graph_values["missing"])[-1]            # raw option value
+    pills.set_value([pick]).run()
+    at = finish(at, f"approve_{rnd}")
+    assert at.session_state["stage"] == "results"
+    values = at.session_state["graph"].get_state(
+        {"configurable": {"thread_id": at.session_state["thread_id"]}}).values
+    added = values["resume"].skills[-1]
+    assert added.added_by_user and len(added.items) == 1
+    assert values["score_after"] > values["score_before"]
+    prep = values["interview_prep_md"]
+    assert f"### {added.items[0]}" not in prep
+    if values["missing"]:
+        assert "## Learning plan" in prep
+    shown = " ".join(m.value for m in at.markdown)      # st.badge renders as markdown
+    assert "Added by you:" in shown
+
+
 def test_start_over_returns_to_upload():
     at = to_review(start(3))
     at.button(key="start_over").click().run()
