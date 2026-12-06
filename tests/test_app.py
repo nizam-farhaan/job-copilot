@@ -76,7 +76,10 @@ def test_full_flow_approve_reaches_results(n):
     at = finish(at, f"approve_{rnd}")
     assert at.session_state["stage"] == "results"
     codes = [c.value for c in at.code]
-    assert any(v.startswith("# Interview prep") for v in codes)
+    assert any(v.startswith("# Interview prep") for v in codes)          # copy-as-text expander
+    rendered = [m.value for m in at.markdown if "Interview prep:" in m.value]
+    assert rendered and rendered[0].startswith("#### Interview prep:")   # rendered, card-sized
+    assert any(b.label == "Download .md" for b in at.get("download_button"))
     assert any(v.startswith("Subject:") for v in codes)
     assert len(at.metric) >= 2
 

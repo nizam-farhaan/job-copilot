@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -594,8 +595,21 @@ def _revise_cover() -> None:
 
 def _prep_card(values: dict) -> None:
     with st.container(border=True, key="card_prep"):
-        st.html('<span class="tile tile-pink">Interview prep</span> <span class="pill">TEXT</span>')
-        st.code(values.get("interview_prep_md") or "", language="markdown", wrap_lines=True)
+        st.html('<span class="tile tile-pink">Interview prep</span> <span class="pill">MD</span>')
+        md = values.get("interview_prep_md") or ""
+        # Rendered, not raw: headings, bold and lists read like a brief. Scrolls inside the card.
+        with st.container(height=520, border=False, key="prep_body"):
+            st.markdown(_demote_headings(md))
+        st.download_button("Download .md", md, file_name="interview_prep.md",
+                           mime="text/markdown", key="dl_prep_md", icon=":material/download:",
+                           width="stretch")
+        with st.expander("Copy as plain text", icon=":material/content_copy:"):
+            st.code(md, language=None, wrap_lines=True)
+
+
+def _demote_headings(md: str) -> str:
+    """Card-sized headings: '#' -> '####', '##' -> '#####', '###' -> '######'."""
+    return re.sub(r"^(#{1,3}) ", lambda m: "#" * (len(m.group(1)) + 3) + " ", md, flags=re.M)
 
 
 def _message_card(values: dict) -> None:
