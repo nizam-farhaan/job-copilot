@@ -1,0 +1,18 @@
+# Files never uploaded to Cloud Build (gcloud run deploy --source .)
+# Secrets and local state stay on this machine.
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.gcloudignore
+.venv/
+.claude/
+__pycache__/
+*.pyc
+.pytest_cache/
+out/
+evals/
+*.log
+*.aux
+*.out
