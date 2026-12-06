@@ -12,16 +12,15 @@
 | Real-model pass | Done | 238 passed, 0 skipped | Docker `job-copilot-tex` image built; all compile/fit tests run for real (Jake sample → 1 A4 page). All 3 cases run end to end with real Gemini in 9–17 s, 1-page PDFs + cover letter PDF. Fixes from real runs: model ids, JD skill cleanup, punctuation-only rewrites ignored, meaning-change rules, relevance ordering. Owner chose option C: added skill prominence score |
 | 8. Tracing and evals | Done | 238 passed | `copilot/tracing.py` (masked LangSmith client: every string → `[masked]`, numbers kept; run numbers attached as feedback; local token counts), wired into UI, headless and evals. `scripts/run_evals.py` → `evals/report.md` + `results.json`. Verified: 146 traced runs, 0 contain resume/JD text, all LLM runs keep token counts |
 
-| 9. Docker and deploy | Local part done; deploy pending | 238 passed | Dockerfile (ENV after TeX install), `.dockerignore`, compile tests pass inside the image as non-root, container smoke test OK, README. **Waiting on owner:** gcloud CLI install + `gcloud auth login`, billing on project `job-copilot-516819`, min-instances choice (recommended 0), then a yes on the exact commands |
+| 9. Docker and deploy | Deployed; owner browser smoke test pending | 250 passed | Live at https://job-copilot-855635360641.asia-south1.run.app (asia-south1, min 0 / max 3 instances, 2 vCPU / 2 GiB, concurrency 10, session affinity, public). Secrets in Secret Manager (`gemini-fallback-key` = owner dev key, `langsmith-key`), readable only by the Cloud Run service account. `.gcloudignore` keeps `.env` out of the upload. Health OK, agent API blocked (403), clean startup logs |
 | Gap skills + learning plan (owner request) | Code + tests done; not yet tried in the browser or with real Gemini | 249 passed | Review page: tick missing skills you have → `Additional` skills line (user only, never the AI). Interview prep: learning plan for remaining gaps (study, practice task, honest line to say). Results: "Added by you" / "To learn" chips |
 
-## Next session (start here)
+## Next steps
 
-1. Add an AppTest for the gap-skill pills on the Review page; run the full suite.
-2. Real-Gemini check: `python scripts/run_headless.py samples/case2` — read the learning plan quality.
-3. Owner tries `streamlit run app.py` with their own resume (Docker Desktop running).
-4. Re-run `python scripts/run_evals.py` (with `LANGSMITH_TRACING=true`) and update the eval table.
-5. Phase 9 deploy once gcloud is installed and logged in.
+1. Owner smoke test on the live URL: run case1 (or own resume), review preview, approve, download both PDFs.
+2. Check the LangSmith trace from that run has no resume text.
+3. Optional: rerun `python scripts/run_evals.py` with `LANGSMITH_TRACING=true` for an updated report including gap-skill changes.
+4. Before demos: `gcloud run services update job-copilot --region asia-south1 --min-instances 1`; set back to 0 afterwards. Add a billing budget alert.
 
 ## Eval results (2026-12-06, gemini-3.5-flash-lite for both tiers)
 
